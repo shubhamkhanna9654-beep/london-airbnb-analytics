@@ -1,0 +1,16 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Raw data (large; download from Inside Airbnb)
+data/listings.csv.gz
+data/*.gz
+
+# Power BI / Excel temporary files
+~$*.xlsx
+*.pbix.bak
+
+# OS / editor
+.DS_Store
+.vscode/

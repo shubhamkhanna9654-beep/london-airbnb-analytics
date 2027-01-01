@@ -1,0 +1,94 @@
+// ============================================================
+// measures.dax - London Airbnb Analytics (Power BI)
+//
+// How to use: in Power BI Desktop, select the listings_clean
+// table, then Modelling > New measure, and paste one measure
+// at a time. Create all measures below before building visuals.
+// ============================================================
+
+// Total number of listings
+Total Listings =
+COUNTROWS ( listings_clean )
+
+// Total number of different hosts
+Total Hosts =
+DISTINCTCOUNT ( listings_clean[host_id] )
+
+// Median nightly price (median is better than average here
+// because a few luxury listings pull the average up)
+Median Price =
+MEDIAN ( listings_clean[price] )
+
+// Average price using the capped price column
+// (capped at the 99th percentile, GBP 1,272)
+Avg Capped Price =
+AVERAGE ( listings_clean[price_capped] )
+
+// Share of listings that are entire homes
+Entire Home Share =
+DIVIDE (
+    CALCULATE (
+        COUNTROWS ( listings_clean ),
+        listings_clean[room_type] = "Entire home/apt"
+    ),
+    [Total Listings]
+)
+
+// Share of listings run by superhosts
+Superhost Share =
+DIVIDE (
+    CALCULATE (
+        COUNTROWS ( listings_clean ),
+        listings_clean[host_is_superhost] = 1
+    ),
+    [Total Listings]
+)
+
+// Superhost median price
+Median Price Superhost =
+CALCULATE ( [Median Price], listings_clean[host_is_superhost] = 1 )
+
+// Regular host median price
+Median Price Regular =
+CALCULATE ( [Median Price], listings_clean[host_is_superhost] = 0 )
+
+// Superhost premium in percent
+Superhost Premium % =
+DIVIDE ( [Median Price Superhost] - [Median Price Regular],
+         [Median Price Regular] )
+
+// Median estimated occupied nights last year
+Median Occupancy =
+MEDIAN ( listings_clean[estimated_occupancy_l365d] )
+
+// Median estimated revenue last year (GBP)
+Median Est Revenue =
+MEDIAN ( listings_clean[estimated_revenue_l365d] )
+
+// Average review rating (only listings with reviews have one)
+Avg Rating =
+AVERAGE ( listings_clean[review_scores_rating] )
+
+// Share of listings with no reviews yet
+No Reviews Share =
+DIVIDE (
+    CALCULATE (
+        COUNTROWS ( listings_clean ),
+        listings_clean[number_of_reviews] = 0
+    ),
+    [Total Listings]
+)
+
+// Share of listings available 300+ days (full-time rentals)
+Full Time Share =
+DIVIDE (
+    CALCULATE (
+        COUNTROWS ( listings_clean ),
+        listings_clean[availability_365] >= 300
+    ),
+    [Total Listings]
+)
+
+// Price per guest (using capped price)
+Avg Price Per Guest =
+DIVIDE ( [Avg Capped Price], AVERAGE ( listings_clean[accommodates] ) )
